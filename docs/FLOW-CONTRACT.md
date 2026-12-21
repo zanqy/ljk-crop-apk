@@ -1,0 +1,20 @@
+# FLOW-CONTRACT — Potong Sel LJK APK
+
+## CROP-01: potong sel dari foto LJK
+- Aktor: guru/user pemegang HP.
+- Entry: buka APK, tekan tombol "Muat foto LJK".
+- Langkah: pilih 1..140 foto → putar bila perlu → klik 4 sudut tabel → geser titik bila perlu → tekan Proses & atur grid → sesuaikan slider global/per blok → lihat contak sheet → Export ZIP.
+- Sukses: ZIP dengan 175 crop `q01_A.png`..`q35_E.png`, `table_rectified.png`, `meta.json` muncul di `Downloads/LJKCrop/`.
+- Gagal + pulih: foto gagal dibuka → pesan + bisa pilih foto lain; titik kurang dari 4 → tombol Proses disable; grid meleset → slider per blok, atau Ulangi titik; export gagal → pesan error di kartu, tombol bisa ditekan lagi; ZIP bridge gagal → fallback download browser.
+- Back/exit: back dari webview kembali ke keadaan sebelumnya bila ada; kalau tidak, keluar aplikasi. Titik dan slider disimpan di memori WebView selama aplikasi terbuka.
+- Data: file foto tidak di-upload. Hanya ZIP hasil export yang ditulis ke Downloads.
+- Non-goal: tidak membaca/menilai jawaban, tidak mengirim data ke server, tidak mengubah foto asli.
+
+## State matrix
+- Muat foto: empty state → loading bitmap → canvas dengan 4 titik.
+- Titik: 0..3 = proses disabled; 4 = proses aktif; titik bisa digeser.
+- Grid: sebelum proses = slider disembunyikan; sesudah proses = slider global + per blok aktif.
+- Export: idle → menyiapkan 177 file → sukses tersimpan / error bisa retry.
+
+## Platform floor
+- minSdk 26. File picker memakai ACTION_OPEN_DOCUMENT (persistable URI). MediaStore.Downloads dipakai di API 29+, fallback getExternalFilesDir di API 26-28. WebView memakai asset lokal, tanpa INTERNET permission.
