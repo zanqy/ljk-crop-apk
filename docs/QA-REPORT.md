@@ -1,4 +1,6 @@
-# QA — Potong Sel LJK 1.0
+# QA — Potong Sel LJK 1.1
+
+Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` overflow-y auto), grid bisa di-zoom lewat tombol −/+ atau pinch dua jari, dan overlay grid lebih tebal/kontras dengan isi sel berwarna.
 
 ## Alur diuji
 - Muat foto contoh dari asset lokal (WebView).
@@ -11,16 +13,17 @@
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 1, versionName 1.0.
-- APK 2.480.549 byte, SHA-256 `d9584326f300a1fa05f9925ef56a1172e4ab5ef230f9b702c8a32fc789f09bac`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 2, versionName 1.1.
+- APK 2.481.293 byte, SHA-256 `43e202ad5198daf6dea48572cbd1c9255d05e2acdf983e54e1bf69eee2cd9e9f`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
-- `unzip -p apk assets/index.html | grep -c AndroidZip.saveZip` = 2 (bridge + fallback).
+- `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
+- Tes browser: setelah zoom 125%, `canvasWrap.scrollWidth 1034 > clientWidth 827`, `.side.scrollHeight 975 > clientHeight 495`, `body overflow hidden`; export masih 177 file.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.0
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.0/PotongSelLJK-1.0.apk
-- Asset HTTP 200, content-length 2.480.549 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.1
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.1/PotongSelLJK-1.1.apk
+- Asset HTTP 200, content-length 2.481.293 byte.
 
 ## Yang belum
 - HP Infinix X6833B tidak tersambung saat build selesai (yang terbaca hanya vivo 1808), jadi alur file picker/JS bridge belum dijalankan di perangkat target.
