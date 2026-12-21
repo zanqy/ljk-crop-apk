@@ -34,6 +34,12 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - Asset HTTP 200, content-length 2.483.597 byte.
 
 ## Yang belum
-- HP Infinix X6833B tidak tersambung saat build selesai (yang terbaca hanya vivo 1808), jadi alur file picker/JS bridge belum dijalankan di perangkat target.
-- ZIP bridge `AndroidZip.saveZip` sudah diuji sebagai kode, tetapi belum diverifikasi hasilfile-nya di `Downloads/LJKCrop/` HP.
+- File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
 - Foto nyata 140 lembar belum diproses lewat APK; alat web yang sama sudah diuji dengan contoh.
+
+## Bukti perangkat
+- HP Infinix X6833B serial `102752537I003495` terhubung via USB.
+- `adb install -r PotongSelLJK-1.3.apk` sukses; `dumpsys package` menunjukkan `versionCode=4`, `versionName=1.3`.
+- Aplikasi diluncurkan lewat monkey launcher; `mCurrentFocus` = `com.scannerlembar.ljkcrop/.MainActivity`.
+- Logcat 150 baris terakhir tidak menunjukkan `FATAL EXCEPTION`/`AndroidRuntime`.
+- Screenshot layar awal menampilkan empty state, tombol Muat foto/Pakai contoh, dan tiga indikator langkah tanpa error.
