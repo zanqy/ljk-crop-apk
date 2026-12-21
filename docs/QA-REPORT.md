@@ -1,4 +1,6 @@
-# QA — Potong Sel LJK 1.3
+# QA — Potong Sel LJK 1.4
+
+Perubahan 1.4: tombol label **Coret/Kosong** per foto. ZIP hasil export menaruh crop di folder `coret/` atau `kosong/`, dan `meta.json` menyimpan `dataset_label`. PDF lembar latih grid penuh 120 baris/600 sel dibuat di `sekolah&OSIS/dokumen/ujian/`.
 
 Perubahan 1.3: setingan tiap foto (titik, grid, blok, baris) disimpan otomatis di localStorage dan dipulihkan saat foto dibuka lagi. Reset titik/baris dan putar foto minta konfirmasi. Export yang gagal sekarang memunculkan pesan jelas dan bisa diulang, bukan diam-diam fallback ke download WebView.
 
@@ -17,8 +19,8 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 4, versionName 1.3.
-- APK 2.483.597 byte, SHA-256 `14868aab93f16231acc9a5ebbbe0c7089850cc283bcfd2d9f92cba9de8483e36`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 5, versionName 1.4.
+- APK 2.484.137 byte, SHA-256 `172e6b6c3ee1636c1b806cf23eeaae9b86c3e5d5ca5609e65cf15a1ea929e861`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
@@ -27,19 +29,21 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - Tes auto-save: setelah proses, localStorage menyimpan 4 titik + grid + 35 baris; reload halaman, buka foto yang sama, grid otomatis dipulihkan (`processed:true`, gridTop 6.4).
 - Tes export bridge sukses: `AndroidZip.saveZip` menerima base64 1.057.296 karakter dan status `Tersimpan: Downloads/LJKCrop/... (177 file)`.
 - Tes export bridge gagal: `saveZip` mengembalikan `""`, status memunculkan pesan gagal, tombol bisa dipakai lagi.
+- Tes label: pilih Kosong → file pertama `kosong/q01_A.png` dan `meta.dataset_label='kosong'`; pilih Coret → `coret/q01_A.png` dan `meta.dataset_label='coret'`.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.3
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.3/PotongSelLJK-1.3.apk
-- Asset HTTP 200, content-length 2.483.597 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.4
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.4/PotongSelLJK-1.4.apk
+- Asset HTTP 200, content-length 2.484.137 byte.
 
 ## Yang belum
 - File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
 - Foto nyata 140 lembar belum diproses lewat APK; alat web yang sama sudah diuji dengan contoh.
 
 ## Bukti perangkat
-- HP Infinix X6833B serial `102752537I003495` terhubung via USB.
+- HP Infinix X6833B serial `102752537I003495` terhubung via USB saat 1.3 dipasang.
 - `adb install -r PotongSelLJK-1.3.apk` sukses; `dumpsys package` menunjukkan `versionCode=4`, `versionName=1.3`.
-- Aplikasi diluncurkan lewat monkey launcher; `mCurrentFocus` = `com.scannerlembar.ljkcrop/.MainActivity`.
+- Aplikasi 1.3 diluncurkan lewat monkey launcher; `mCurrentFocus` = `com.scannerlembar.ljkcrop/.MainActivity`.
 - Logcat 150 baris terakhir tidak menunjukkan `FATAL EXCEPTION`/`AndroidRuntime`.
 - Screenshot layar awal menampilkan empty state, tombol Muat foto/Pakai contoh, dan tiga indikator langkah tanpa error.
+- 1.4 belum dipasang karena HP tidak tersambung saat build selesai.
