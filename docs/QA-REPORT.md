@@ -1,4 +1,6 @@
-# QA — Potong Sel LJK 1.5
+# QA — Potong Sel LJK 1.6
+
+Perubahan 1.6: tombol **Pakai contoh** tidak lagi pakai `fetch('demo.jpg')` yang diblokir WebView `file://` di vivo; sekarang pakai `<img>` + canvas. Sudah diverifikasi langsung di vivo 1808: versi 1.5 dulu layar hitam karena `webview_provider` nyasar ke `com.android.chrome` yang tidak terpasang; provider diarahkan ke `com.google.android.webview`, lalu aplikasi render normal, demo terbuka, preset **Latih F4** mengubah grid jadi 50/50/50 dan nomor blok 1/51/101.
 
 Perubahan 1.5: jumlah baris per blok bisa dipilih. Preset LJK 35 = 15/15/5; preset Latih F4 = 50/50/50 (150 baris, 750 sel). Bisa juga diketik manual 1–60 baris per blok.
 
@@ -21,8 +23,8 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 6, versionName 1.5.
-- APK 2.484.853 byte, SHA-256 `fe53bf84187868d859ac5bb61e2d5e42b25fa8728e0af3d84e268c2ede4e801c`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 7, versionName 1.6.
+- APK 2.484.985 byte, SHA-256 `c71a116a49c8b8bddcfbea3aecb962157cf5110858970ca3af7515a28028e32b`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
@@ -36,9 +38,9 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - PDF F4 150 baris/750 sel lolos cek visual: huruf jelas, tidak tumpang tindih, masih bisa dicoret tangan.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.5
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.5/PotongSelLJK-1.5.apk
-- Asset HTTP 200, content-length 2.484.853 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.6
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.6/PotongSelLJK-1.6.apk
+- Asset HTTP 200, content-length 2.484.985 byte.
 
 ## Yang belum
 - File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
@@ -51,3 +53,6 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - Logcat 150 baris terakhir tidak menunjukkan `FATAL EXCEPTION`/`AndroidRuntime`.
 - Screenshot layar awal menampilkan empty state, tombol Muat foto/Pakai contoh, dan tiga indikator langkah tanpa error.
 - 1.4 belum dipasang karena HP tidak tersambung saat build selesai.
+- 1.5/1.6 dipasang ke vivo 1808 lewat `pm install -r` (adb install biasa timeout karena Play Protect). `dumpsys` versi 1.6 = versionCode 7.
+- WebView provider vivo diubah dari `com.android.chrome` (tidak terpasang) ke `com.google.android.webview`.
+- Di vivo 1.6: aplikasi render normal, tombol Pakai contoh berhasil, 4 titik + Proses berhasil, panel 'Baris per blok' terbaca 15/15/5, tombol Latih F4 ditap → 50/50/50 dan nomor blok 1/51/101.
