@@ -1,4 +1,20 @@
-# QA — Potong Sel LJK 1.7
+# QA — Potong Sel LJK 1.8
+
+Perubahan 1.8 (perbaikan "grid gepeng / numpuk" + "F4 tidak perlu 4 titik"):
+
+- **Kanvas per-mode.** Semula semua foto dipaksa ke kanvas tetap 1440×1110 (lanskap). Rasio itu cocok untuk tabel LJK (±180×139 mm) tapi bukan lembar F4 (±180×299 mm), sehingga kertas F4 dipepet jadi gepeng dan baris menumpuk. Sekarang LJK tetap 1440×1110, F4 jadi **1440×2211** (potret, rasio 215:330).
+- **Mode F4 tanpa 4 titik.** `autoQuad()` deteksi tepi kertas dari area terang (sudut ekstrem TL/TR/BR/BL), otomatis isi titik, langsung masuk langkah atur grid. Fallback: bingkai foto margin 2%. Mode LJK tetap manual 4 titik.
+- **Default grid F4 dihitung dari generator PDF** (`tools/make_training_sheet_f4.py`), bukan nebak: top 6.31% (di bawah header 11 pt), bottom 4.30%, kiri/kanan 8.14% (margin 17.5 mm), gap 4.17%, No 16.36%. Nilai `bottom` sempat salah 5.17% lalu diperbaiki.
+- **appMode tersimpan terpisah** (`ljkcrop.mode`): pilih Latih F4 sekali, foto baru berikutnya ikut F4. Ganti mode mereset grid/blok/baris ke default mode itu.
+- Teks status export tidak lagi hardcode "175 crop" tapi ikut jumlah baris.
+
+## Verifikasi alignment F4 (angka, bukan klaim)
+Render PDF F4 ke PNG → masukkan ke alat → mode F4 auto-detect → bandingkan posisi garis overlay vs cetak asli (`tools/check_f4_align.py`):
+- Tepi blok vertikal: **mean 0,51 px, max 1,22 px** (6 garis, dua arah).
+- Rasio sel overlay **1,559** vs cetak 9,2×5,9 mm = **1,559** (persis, bukti tidak gepeng).
+- Pusat huruf A–E kolom A terhadap pusat sel: mean ~3 px, max ~6 px (≤0,15 baris) → huruf tidak terpotong.
+- Cek visual: kertas tegak/proporsional, tidak ada baris tumpang-tindih, huruf seluruhnya di dalam sel.
+- Catatan: lembar cetak F4 hanya punya tepi blok + header, tidak ada garis pemisah baris, jadi verifikasi horizontal memakai posisi huruf.
 
 Perubahan 1.7: dropdown mode di toolbar, **LJK 35** dan **Latih F4**. Memilih mode mengatur ulang `50/50/50` atau `15/15/5`, mereset offset blok/baris, menyimpan setingan per foto. Ini mencegah setingan lembar latih mengubah grid LJK biasa menjadi gepeng.
 
@@ -25,8 +41,8 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 8, versionName 1.7.
-- APK 2.485.321 byte, SHA-256 `f9a8838a52e2334a602897dec4d4f9feedc8c422eaec2750fbe795f5bf517758`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 9, versionName 1.8.
+- APK 2.486.777 byte, SHA-256 `934ee904c1876051bea8677db8e068b8a1a251038f1225edfef2d0c10fec9092`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
@@ -41,9 +57,9 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - PDF F4 150 baris/750 sel lolos cek visual: huruf jelas, tidak tumpang tindih, masih bisa dicoret tangan.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.7
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.7/PotongSelLJK-1.7.apk
-- Asset HTTP 200, content-length 2.485.321 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.8
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.8/PotongSelLJK-1.8.apk
+- Asset HTTP 200, content-length 2.486.777 byte.
 
 ## Yang belum
 - File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
@@ -59,3 +75,4 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - 1.5/1.6 dipasang ke vivo 1808 lewat `pm install -r` (adb install biasa timeout karena Play Protect). `dumpsys` versi 1.6 = versionCode 7.
 - WebView provider vivo diubah dari `com.android.chrome` (tidak terpasang) ke `com.google.android.webview`.
 - Di vivo 1.6: aplikasi render normal, tombol Pakai contoh berhasil, 4 titik + Proses berhasil, panel 'Baris per blok' terbaca 15/15/5, tombol Latih F4 ditap → 50/50/50 dan nomor blok 1/51/101.
+- 1.8 dipasang ke vivo 1808 (versionCode 9), dibuka ulang tanpa `FATAL EXCEPTION`. Infinix tidak tersambung saat build, jadi 1.8 belum terpasang di Infinix.
