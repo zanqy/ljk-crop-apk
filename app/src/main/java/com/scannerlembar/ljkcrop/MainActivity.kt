@@ -203,21 +203,22 @@ class MainActivity : Activity() {
     private fun saveZipToDownloads(base64: String, name: String): String {
         return try {
             val bytes = Base64.decode(base64, Base64.DEFAULT)
+        val safeName = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                put(MediaStore.Downloads.DISPLAY_NAME, safeName)
                 put(MediaStore.Downloads.MIME_TYPE, "application/zip")
                 put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/LJKCrop")
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: return ""
             contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return ""
-            "Downloads/LJKCrop/$name"
+            "Downloads/LJKCrop/$safeName"
         } else {
             @Suppress("DEPRECATION")
             val dir = java.io.File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "LJKCrop")
             if (!dir.exists()) dir.mkdirs()
-            val file = java.io.File(dir, name)
+            val file = java.io.File(dir, safeName)
             file.writeBytes(bytes)
             file.absolutePath
         }

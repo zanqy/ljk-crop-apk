@@ -1,4 +1,6 @@
-# QA — Potong Sel LJK 1.2
+# QA — Potong Sel LJK 1.3
+
+Perubahan 1.3: setingan tiap foto (titik, grid, blok, baris) disimpan otomatis di localStorage dan dipulihkan saat foto dibuka lagi. Reset titik/baris dan putar foto minta konfirmasi. Export yang gagal sekarang memunculkan pesan jelas dan bisa diulang, bukan diam-diam fallback ke download WebView.
 
 Perubahan 1.2: mode **Tarik baris** (tiap nomor 1–35 punya offset X/Y sendiri), grid per sel digambar ulang supaya penyesuaian baris terlihat jelas, dan `meta.json` ikut menyimpan `rows`.
 
@@ -15,18 +17,21 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 3, versionName 1.2.
-- APK 2.482.613 byte, SHA-256 `ef0fc7bb5bd23d0096dbbcc4e662ac0df5f4dbd50d65c421e2ec01c5e369afbb`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 4, versionName 1.3.
+- APK 2.483.597 byte, SHA-256 `14868aab93f16231acc9a5ebbbe0c7089850cc283bcfd2d9f92cba9de8483e36`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
 - Tes browser: setelah zoom 125%, `canvasWrap.scrollWidth 1034 > clientWidth 827`, `.side.scrollHeight 975 > clientHeight 495`, `body overflow hidden`; export masih 177 file.
 - Tes drag baris: pointer event sintetis menggeser baris 1 menjadi `{x:70,y:35}`, baris 2 dan 10 tetap `{x:0,y:0}`; `meta.json` berisi `"rows"`.
+- Tes auto-save: setelah proses, localStorage menyimpan 4 titik + grid + 35 baris; reload halaman, buka foto yang sama, grid otomatis dipulihkan (`processed:true`, gridTop 6.4).
+- Tes export bridge sukses: `AndroidZip.saveZip` menerima base64 1.057.296 karakter dan status `Tersimpan: Downloads/LJKCrop/... (177 file)`.
+- Tes export bridge gagal: `saveZip` mengembalikan `""`, status memunculkan pesan gagal, tombol bisa dipakai lagi.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.2
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.2/PotongSelLJK-1.2.apk
-- Asset HTTP 200, content-length 2.482.613 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.3
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.3/PotongSelLJK-1.3.apk
+- Asset HTTP 200, content-length 2.483.597 byte.
 
 ## Yang belum
 - HP Infinix X6833B tidak tersambung saat build selesai (yang terbaca hanya vivo 1808), jadi alur file picker/JS bridge belum dijalankan di perangkat target.

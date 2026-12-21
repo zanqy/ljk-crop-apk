@@ -5,8 +5,8 @@
 - Entry: buka APK, tekan tombol "Muat foto LJK".
 - Langkah: pilih 1..140 foto → putar bila perlu → klik 4 sudut tabel → geser titik bila perlu → tekan Proses & atur grid → sesuaikan slider global/per blok → lihat contak sheet → Export ZIP.
 - Sukses: ZIP dengan 175 crop `q01_A.png`..`q35_E.png`, `table_rectified.png`, `meta.json` muncul di `Downloads/LJKCrop/`.
-- Gagal + pulih: foto gagal dibuka → pesan + bisa pilih foto lain; titik kurang dari 4 → tombol Proses disable; grid meleset → slider per blok, atau Ulangi titik; export gagal → pesan error di kartu, tombol bisa ditekan lagi; ZIP bridge gagal → fallback download browser.
-- Back/exit: back dari webview kembali ke keadaan sebelumnya bila ada; kalau tidak, keluar aplikasi. Titik dan slider disimpan di memori WebView selama aplikasi terbuka.
+- Gagal + pulih: foto gagal dibuka → pesan + bisa pilih foto lain; titik kurang dari 4 → tombol Proses disable; grid meleset → slider per blok, atau Ulangi titik; export gagal → pesan error di kartu, tombol bisa ditekan lagi; ZIP bridge gagal → pesan jelas, tidak fallback diam-diam.
+- Back/exit: back dari webview kembali ke keadaan sebelumnya bila ada; kalau tidak, keluar aplikasi. Titik, grid, blok, dan baris disimpan otomatis ke localStorage per identitas foto (nama+ukuran+lastModified) dan dipulihkan saat foto dibuka lagi. Putar/Reset minta konfirmasi.
 - Data: file foto tidak di-upload. Hanya ZIP hasil export yang ditulis ke Downloads.
 - Non-goal: tidak membaca/menilai jawaban, tidak mengirim data ke server, tidak mengubah foto asli.
 
