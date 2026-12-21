@@ -1,6 +1,8 @@
-# QA — Potong Sel LJK 1.4
+# QA — Potong Sel LJK 1.5
 
-Perubahan 1.4: tombol label **Coret/Kosong** per foto. ZIP hasil export menaruh crop di folder `coret/` atau `kosong/`, dan `meta.json` menyimpan `dataset_label`. PDF lembar latih grid penuh 120 baris/600 sel dibuat di `sekolah&OSIS/dokumen/ujian/`.
+Perubahan 1.5: jumlah baris per blok bisa dipilih. Preset LJK 35 = 15/15/5; preset Latih F4 = 50/50/50 (150 baris, 750 sel). Bisa juga diketik manual 1–60 baris per blok.
+
+Perubahan 1.4: tombol label **Coret/Kosong** per foto. ZIP hasil export menaruh crop di folder `coret/` atau `kosong/`, dan `meta.json` menyimpan `dataset_label`. PDF lembar latih grid penuh F4 150 baris/750 sel dibuat di `sekolah&OSIS/dokumen/ujian/`.
 
 Perubahan 1.3: setingan tiap foto (titik, grid, blok, baris) disimpan otomatis di localStorage dan dipulihkan saat foto dibuka lagi. Reset titik/baris dan putar foto minta konfirmasi. Export yang gagal sekarang memunculkan pesan jelas dan bisa diulang, bukan diam-diam fallback ke download WebView.
 
@@ -19,8 +21,8 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 5, versionName 1.4.
-- APK 2.484.137 byte, SHA-256 `172e6b6c3ee1636c1b806cf23eeaae9b86c3e5d5ca5609e65cf15a1ea929e861`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 6, versionName 1.5.
+- APK 2.484.853 byte, SHA-256 `fe53bf84187868d859ac5bb61e2d5e42b25fa8728e0af3d84e268c2ede4e801c`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
@@ -30,11 +32,13 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - Tes export bridge sukses: `AndroidZip.saveZip` menerima base64 1.057.296 karakter dan status `Tersimpan: Downloads/LJKCrop/... (177 file)`.
 - Tes export bridge gagal: `saveZip` mengembalikan `""`, status memunculkan pesan gagal, tombol bisa dipakai lagi.
 - Tes label: pilih Kosong → file pertama `kosong/q01_A.png` dan `meta.dataset_label='kosong'`; pilih Coret → `coret/q01_A.png` dan `meta.dataset_label='coret'`.
+- Tes preset F4: `rowCounts=[50,50,50]`, `rows.length=150`, export 752 file: `coret/q01_A.png` sampai `coret/q150_E.png`, `meta.questions.length=150`, ZIP ~1,74 MB.
+- PDF F4 150 baris/750 sel lolos cek visual: huruf jelas, tidak tumpang tindih, masih bisa dicoret tangan.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.4
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.4/PotongSelLJK-1.4.apk
-- Asset HTTP 200, content-length 2.484.137 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.5
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.5/PotongSelLJK-1.5.apk
+- Asset HTTP 200, content-length 2.484.853 byte.
 
 ## Yang belum
 - File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
