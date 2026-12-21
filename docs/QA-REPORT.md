@@ -1,4 +1,6 @@
-# QA — Potong Sel LJK 1.6
+# QA — Potong Sel LJK 1.7
+
+Perubahan 1.7: dropdown mode di toolbar, **LJK 35** dan **Latih F4**. Memilih mode mengatur ulang `50/50/50` atau `15/15/5`, mereset offset blok/baris, menyimpan setingan per foto. Ini mencegah setingan lembar latih mengubah grid LJK biasa menjadi gepeng.
 
 Perubahan 1.6: tombol **Pakai contoh** tidak lagi pakai `fetch('demo.jpg')` yang diblokir WebView `file://` di vivo; sekarang pakai `<img>` + canvas. Sudah diverifikasi langsung di vivo 1808: versi 1.5 dulu layar hitam karena `webview_provider` nyasar ke `com.android.chrome` yang tidak terpasang; provider diarahkan ke `com.google.android.webview`, lalu aplikasi render normal, demo terbuka, preset **Latih F4** mengubah grid jadi 50/50/50 dan nomor blok 1/51/101.
 
@@ -23,8 +25,8 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 7, versionName 1.6.
-- APK 2.484.985 byte, SHA-256 `c71a116a49c8b8bddcfbea3aecb962157cf5110858970ca3af7515a28028e32b`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 8, versionName 1.7.
+- APK 2.485.321 byte, SHA-256 `f9a8838a52e2334a602897dec4d4f9feedc8c422eaec2750fbe795f5bf517758`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
@@ -35,12 +37,13 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - Tes export bridge gagal: `saveZip` mengembalikan `""`, status memunculkan pesan gagal, tombol bisa dipakai lagi.
 - Tes label: pilih Kosong → file pertama `kosong/q01_A.png` dan `meta.dataset_label='kosong'`; pilih Coret → `coret/q01_A.png` dan `meta.dataset_label='coret'`.
 - Tes preset F4: `rowCounts=[50,50,50]`, `rows.length=150`, export 752 file: `coret/q01_A.png` sampai `coret/q150_E.png`, `meta.questions.length=150`, ZIP ~1,74 MB.
+- Tes dropdown mode: pilih `f4` → rowCounts `[50,50,50]`, 150 baris; pilih `ljk` → `[15,15,5]`, 35 baris; setingan blok/baris direset. Dropdown terlihat di toolbar vivo 1.7.
 - PDF F4 150 baris/750 sel lolos cek visual: huruf jelas, tidak tumpang tindih, masih bisa dicoret tangan.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.6
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.6/PotongSelLJK-1.6.apk
-- Asset HTTP 200, content-length 2.484.985 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.7
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.7/PotongSelLJK-1.7.apk
+- Asset HTTP 200, content-length 2.485.321 byte.
 
 ## Yang belum
 - File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
