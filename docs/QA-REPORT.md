@@ -1,6 +1,32 @@
-# QA — Potong Sel LJK 1.9
+# QA — Potong Sel LJK 1.10
 
-Rombak UX total (permintaan: hapus yang nggak kepake, kurangi keribetan, permudah ngumpulin data).
+Dua keluhan user: tombol Contak sheet susah diakses, dan crop ikut mengambil huruf baris lain.
+
+**1. Contak sheet dipindah ke toolbar**, tepat di samping kontrol zoom (`− 100% +`). Tombol muncul di langkah 2 dan 3 (saat `rectCanvas` sudah ada), disembunyikan di langkah 1. Dihapus dari dalam panel "Atur manual".
+
+**2. Crop dikunci ke ukuran sel.** Akar masalahnya: `cropCellCanvas` selalu memotong kotak tetap 64×64 di tengah sel, tanpa peduli tinggi baris.
+
+| | tinggi baris | crop lama | bocor |
+|---|---|---|---|
+| LJK | 70,7 px | 64 px | 0 (muat) |
+| F4 | **39,5 px** | 64 px | **24,5 px** |
+
+Itu sebabnya contak sheet F4 penuh potongan huruf baris tetangga. Sekarang sumber crop = kotak sel itu sendiri dikali 0,96 (jaring pengaman kalau grid meleset tipis), jadi tidak pernah melewati baris:
+
+- F4: 59,2 × 37,9 px (dulu 64 × 64)
+- LJK: 70,7 × 67,9 px
+
+Keluaran tetap 64×64, tapi rasio asli dipertahankan (`drawCellInto` pakai fit + center, sisanya putih). Akibatnya huruf F4 (sel pendek) dan LJK (sel hampir persegi) sama-sama proporsional — kalau dipaksa jadi kotak penuh, huruf F4 jadi gepeng 1,56×.
+
+## Verifikasi (lembar F4 asli, bukan foto LJK)
+- Geometri: `rowH` 39,5 px, `src.h` 37,9 px → selisih −1,6 px, artinya tidak mungkin ikut mengambil baris tetangga.
+- Contak sheet dibuka lewat tombol toolbar: 1228×3652, 750 sel. Cek visual → **tidak ada** potongan huruf baris lain di tepi atas/bawah; huruf utuh dan terpusat.
+- Pixel 4 crop ekspor (`q01_A`, `q01_B`, `q02_A`, `q50_E`, `q120_D`): `dark` 30–55 px, `min` 39–75 (ada huruf), `mean` ~251 (latar putih) → isi benar, bukan kosong.
+- Export tetap 752 file, `meta.cells` 750.
+- Catatan pengujian: menyalakan grid F4 di atas foto LJK bikin sebagian sel jatuh di kertas kosong → crop putih. Itu artefak tes, bukan bug; ulangan dengan lembar F4 asli berisi huruf normal.
+- Catatan: `buildExportFiles` (750× `toBlob`) melebihi batas evaluasi 5 detik harness kalau tab di-background; setelah `Page.bringToFront` jalan normal.
+
+## Rombak UX 1.9 (3 langkah + label per sel)
 
 **Alur baru: 3 langkah** — `1 Foto` → `2 Grid` → `3 Tandai`. Indikator di bawah kanvas, tombol aksi ikut langkah (`Atur grid →`, `Tandai sel →`, `Simpan ZIP`).
 
@@ -73,8 +99,8 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 10, versionName 1.9.
-- APK 2.489.501 byte, SHA-256 `87b017f10e2cdbdff326a21936f94847e63ee0ca7e624eaa43858a59ce39308d`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 11, versionName 1.10.
+- APK 2.489.909 byte, SHA-256 `623bd37e424d40689b4e850acb7b50360759f8f138cfab9b5c0b46cd47ba6306`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
@@ -89,9 +115,9 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - PDF F4 150 baris/750 sel lolos cek visual: huruf jelas, tidak tumpang tindih, masih bisa dicoret tangan.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.9
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.9/PotongSelLJK-1.9.apk
-- Asset HTTP 200, content-length 2.489.501 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.10
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.10/PotongSelLJK-1.10.apk
+- Asset HTTP 200, content-length 2.489.909 byte.
 
 ## Yang belum
 - File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
@@ -109,3 +135,5 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - Di vivo 1.6: aplikasi render normal, tombol Pakai contoh berhasil, 4 titik + Proses berhasil, panel 'Baris per blok' terbaca 15/15/5, tombol Latih F4 ditap → 50/50/50 dan nomor blok 1/51/101.
 - 1.8 dipasang ke vivo 1808 (versionCode 9), dibuka ulang tanpa `FATAL EXCEPTION`. Infinix tidak tersambung saat build, jadi 1.8 belum terpasang di Infinix.
 - 1.9 dipasang ke vivo 1808 (versionCode 10), dibuka tanpa `FATAL EXCEPTION`, screenshot menampilkan UI 3 langkah baru dan tombol Coret/Kosong lama sudah hilang. Infinix tetap tidak tersambung.
+- 1.9 juga dipasang ke Infinix X6833B (versionCode 10) saat tersambung USB, dibuka tanpa `FATAL EXCEPTION`.
+- 1.10 dipasang ke vivo 1808 (versionCode 11), dibuka tanpa `FATAL EXCEPTION`. Infinix putus lagi saat build 1.10.
