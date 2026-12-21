@@ -1,6 +1,38 @@
-# QA — Potong Sel LJK 1.8
+# QA — Potong Sel LJK 1.9
 
-Perubahan 1.8 (perbaikan "grid gepeng / numpuk" + "F4 tidak perlu 4 titik"):
+Rombak UX total (permintaan: hapus yang nggak kepake, kurangi keribetan, permudah ngumpulin data).
+
+**Alur baru: 3 langkah** — `1 Foto` → `2 Grid` → `3 Tandai`. Indikator di bawah kanvas, tombol aksi ikut langkah (`Atur grid →`, `Tandai sel →`, `Simpan ZIP`).
+
+**Label pindah dari per foto ke PER SEL.** Sebelumnya satu foto masuk folder `coret/` ATAU `kosong/`, sehingga 450 sel kosong ikut masuk `coret/` kalau cuma 300 yang dicoret. Sekarang tiap sel punya jenis sendiri:
+
+- 6 jenis: `kosong`, `garis`, `x`, `bulat-tutup`, `bulat-keliling`, `lain`
+- Ketuk sel = tandai satu; tombol **Tempel** = geser menempel untuk banyak sel sekaligus (satu kali urungkan per goresan)
+- **Urungkan** dan **Kosongkan semua**
+- Panel brush menampilkan jumlah tiap jenis secara langsung (`Tercoret 5 · kosong 170 · dari 175 sel`)
+- Sel di kanvas diwarnai sesuai jenis (fill .45 + border .95); sel kosong netral
+
+**Export per jenis.** `buildExportFiles` menaruh crop di folder jenisnya + `meta.json` berisi `cells: [{q, opt, type, file}]`, `counts`, `types`, `row_counts`. Total 175 sel = 177 file (175 crop + `table_rectified.png` + `meta.json`); F4 = 752 file.
+
+**Dibuang:** kartu "Cara pakai" panjang (jadi tips ringkas yang bisa ditutup), tombol label per foto `Coret/Kosong`, 3 baris status menumpuk (`saveStatus`/`labelStatus`), 3 paragraf catatan, tombol "Muat foto" dobel, pill 3 langkah lama.
+
+**Disembunyikan di "Atur manual"** (default tertutup): 4 slider lanjutan (jarak blok, kolom No, putar, miring) + 15 slider per blok + Reset baris + Contak sheet. Slider dasar yang tetap terlihat: Atas/Bawah/Kiri/Kanan + Baris per blok.
+
+**Bug yang ketemu dan diperbaiki saat rombak:**
+- Array `cells` tidak ikut diubah saat ganti mode → F4 masih punya 175 sel (harusnya 750). Ditambah `syncCells()`; ganti mode me-reset label, ubah jumlah baris mempertahankan label lama sejauh muat.
+- Patch sempat salah mengubah `current.state.rowCounts = next` jadi `= rc` (rc belum di-clamp) → dikembalikan.
+- Patch sempat menghapus entri `['x','Geser X',...]` di `BLOCK_SPECS` → dikembalikan.
+
+## Verifikasi (browser, viewport HP 390×844)
+- 6 brush selebar seragam 114×54, `grid-auto-rows:1fr`, tidak ada overflow horizontal.
+- Ketukan asli (PointerEvent sintetis) menandai 1 sel: `5 → 6` tercoret, urungkan balik ke `5`.
+- Kosongkan semua = 1 entri urungkan (batch), 1 undo membalikkan 5 sekaligus.
+- Export LJK: 177 file, folder `garis/` 1, `kosong/` 170, `x/` 1, `bulat-tutup/` 1, `bulat-keliling/` 1, `lain/` 1, root 2; `meta.cells` 175.
+- Export F4: 752 file, `meta.cells` 750, `counts` cocok.
+- Alur F4: pilih Latih F4 → auto-detect → kanvas 1440×2211 → 750 sel.
+- Catatan pengujian: `toBlob` terukur 1003ms saat tab di-background (throttle timer 1 detik); setelah `Page.bringToFront` jadi 2ms. Bukan bug aplikasi.
+
+## Perubahan 1.8 (anti-gepeng + F4 tanpa 4 titik)
 
 - **Kanvas per-mode.** Semula semua foto dipaksa ke kanvas tetap 1440×1110 (lanskap). Rasio itu cocok untuk tabel LJK (±180×139 mm) tapi bukan lembar F4 (±180×299 mm), sehingga kertas F4 dipepet jadi gepeng dan baris menumpuk. Sekarang LJK tetap 1440×1110, F4 jadi **1440×2211** (potret, rasio 215:330).
 - **Mode F4 tanpa 4 titik.** `autoQuad()` deteksi tepi kertas dari area terang (sudut ekstrem TL/TR/BR/BL), otomatis isi titik, langsung masuk langkah atur grid. Fallback: bingkai foto margin 2%. Mode LJK tetap manual 4 titik.
@@ -41,8 +73,8 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 
 ## Bukti build
 - `JAVA_HOME=~/jdk21 ANDROID_HOME=~/Android/Sdk ./gradlew :app:assembleDebug` sukses.
-- Package `com.scannerlembar.ljkcrop`, versionCode 9, versionName 1.8.
-- APK 2.486.777 byte, SHA-256 `934ee904c1876051bea8677db8e068b8a1a251038f1225edfef2d0c10fec9092`.
+- Package `com.scannerlembar.ljkcrop`, versionCode 10, versionName 1.9.
+- APK 2.489.501 byte, SHA-256 `87b017f10e2cdbdff326a21936f94847e63ee0ca7e624eaa43858a59ce39308d`.
 - `aapt dump badging`: launchable `MainActivity`, label `Potong Sel LJK`.
 - `apksigner verify`: debug keystore, SHA-256 cert `8eaa...75ad`.
 - `unzip -p apk assets/index.html | grep -c "Panel ini bisa di-scroll sendiri"` = 1.
@@ -57,9 +89,9 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - PDF F4 150 baris/750 sel lolos cek visual: huruf jelas, tidak tumpang tindih, masih bisa dicoret tangan.
 
 ## Bukti rilis
-- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.8
-- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.8/PotongSelLJK-1.8.apk
-- Asset HTTP 200, content-length 2.486.777 byte.
+- Release: https://github.com/zanqy/preview/releases/tag/v-ljkcrop-1.9
+- Asset: https://github.com/zanqy/preview/releases/download/v-ljkcrop-1.9/PotongSelLJK-1.9.apk
+- Asset HTTP 200, content-length 2.489.501 byte.
 
 ## Yang belum
 - File picker, JS bridge `AndroidZip.saveZip`, dan alur export sudah diverifikasi di browser dengan bridge simulasi, tetapi belum dijalankan dengan foto asli 140 lembar di HP.
@@ -76,3 +108,4 @@ Perubahan 1.1: panel grid bisa di-scroll sendiri (body overflow hidden, `.side` 
 - WebView provider vivo diubah dari `com.android.chrome` (tidak terpasang) ke `com.google.android.webview`.
 - Di vivo 1.6: aplikasi render normal, tombol Pakai contoh berhasil, 4 titik + Proses berhasil, panel 'Baris per blok' terbaca 15/15/5, tombol Latih F4 ditap → 50/50/50 dan nomor blok 1/51/101.
 - 1.8 dipasang ke vivo 1808 (versionCode 9), dibuka ulang tanpa `FATAL EXCEPTION`. Infinix tidak tersambung saat build, jadi 1.8 belum terpasang di Infinix.
+- 1.9 dipasang ke vivo 1808 (versionCode 10), dibuka tanpa `FATAL EXCEPTION`, screenshot menampilkan UI 3 langkah baru dan tombol Coret/Kosong lama sudah hilang. Infinix tetap tidak tersambung.
